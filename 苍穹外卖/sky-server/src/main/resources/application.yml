@@ -42,9 +42,16 @@ sky:
     admin-ttl: 7200000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
+    user-secret-key:  ready
+    user-ttl: 7200000
+    user-token-name: authentication
 
   alioss:
     endpoint: ${com.sky.OSS_ENDPOINT}
     access-key-id: ${com.sky.OSS_ACCESS_KEY_ID}
     access-key-secret: ${com.sky.OSS_ACCESS_KEY_SECRET}
     bucket-name: ${com.sky.OSS_BUCKET_NAME}
+
+  wechat:
+    appid: ${sky.wechat.appid}
+    secret: ${sky.wechat.secret}

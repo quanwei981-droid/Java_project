@@ -38,7 +38,17 @@ public interface    DishService {
     void updateWithFlavor(DishDTO dishDTO);
 
     /**
+     * 菜品起/停售
+     */
+    void startOrStop(Integer status, long id);
+
+    /**
      * 根据分类id查询菜品
      */
     List<Dish> list(Long categoryId);
+
+    /**
+     * 查询菜品和口味（C端）
+     */
+    List<DishVO> listWithFlavor(Dish dish);
 }

@@ -11,6 +11,7 @@ import java.util.List;
 public interface SetmealDishMapper {
     /**
      * 根据菜品id集合查询关联的套餐id集合
+     * @param dishIds
      */
     List<Long> getSetmealIdsByDishIds(List<Long> dishIds);
 

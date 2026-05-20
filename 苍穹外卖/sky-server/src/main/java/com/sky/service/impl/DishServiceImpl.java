@@ -21,11 +21,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 @Service
-@Slf4j
 public class DishServiceImpl implements DishService {
 
     @Autowired
@@ -39,12 +39,12 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 新增菜品（带口味）
+     *
      * @param dishDTO
      */
     @Override
     @Transactional
     public void saveWithFlavor(DishDTO dishDTO) {
-        log.info("新增菜品：{}", dishDTO.getName());
 
         // 1. 构建菜品实体
         Dish dish = new Dish();
@@ -66,12 +66,12 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 分页查询菜品
+     *
      * @param dishPageQueryDTO
      * @return
      */
     @Override
     public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
-        log.info("分页查询菜品：{}", dishPageQueryDTO);
 
         // 1. 设置分页参数
         PageHelper.startPage(dishPageQueryDTO.getPage(), dishPageQueryDTO.getPageSize());
@@ -85,12 +85,12 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 批量删除菜品
+     *
      * @param ids
      */
     @Override
     @Transactional
     public void deleteBatch(List<Long> ids) {
-        log.info("批量删除菜品：{}", ids);
 
         // 1. 判断当前菜品是否能够删除---是否存在起售中的菜品？
         for (Long id : ids) {
@@ -116,11 +116,13 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 根据id查询菜品和对应的口味数据
+     *
      * @param id
      * @return
      */
     @Override
     public DishVO getByIdWithFlavor(Long id) {
+
         // 1. 根据id查询菜品数据及对应的口味数据
         Dish dish = dishMapper.getById(id);
         List<DishFlavor> dishFlavors = dishFlavorMapper.getByDishId(id);
@@ -134,11 +136,13 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 根据id修改菜品（带口味）
+     *
      * @param dishDTO
      */
     @Override
     @Transactional
     public void updateWithFlavor(DishDTO dishDTO) {
+
         Dish dish = new Dish();
         BeanUtils.copyProperties(dishDTO, dish);
 
@@ -160,7 +164,24 @@ public class DishServiceImpl implements DishService {
     }
 
     /**
+     * 菜品起/停售
+     *
+     * @param status
+     * @param id
+     */
+    @Override
+    public void startOrStop(Integer status, long id) {
+
+        Dish updateDish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(updateDish);
+    }
+
+    /**
      * 根据分类id查询菜品
+     *
      * @param categoryId
      * @return
      */
@@ -171,4 +192,31 @@ public class DishServiceImpl implements DishService {
                 .build();
         return dishMapper.list(dish);
     }
+
+
+    /**
+     * 条件查询菜品和口味
+     *
+     * @param dish
+     * @return
+     */
+    public List<DishVO> listWithFlavor(Dish dish) {
+        List<Dish> dishList = dishMapper.list(dish);
+
+        List<DishVO> dishVOList = new ArrayList<>();
+
+        for (Dish d : dishList) {
+            DishVO dishVO = new DishVO();
+            BeanUtils.copyProperties(d,dishVO);
+
+            //根据菜品id查询对应的口味
+            List<DishFlavor> flavors = dishFlavorMapper.getByDishId(d.getId());
+
+            dishVO.setFlavors(flavors);
+            dishVOList.add(dishVO);
+        }
+
+        return dishVOList;
+    }
+
 }

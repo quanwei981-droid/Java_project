@@ -16,6 +16,7 @@ import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -41,6 +42,7 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 新增套餐，同时需要保存套餐和菜品的关联关系
+     *
      * @param setmealDTO
      */
     @Transactional
@@ -65,6 +67,7 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 分页查询
+     *
      * @param setmealPageQueryDTO
      * @return
      */
@@ -79,6 +82,7 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 批量删除套餐
+     *
      * @param ids
      */
     @Transactional
@@ -101,6 +105,7 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 根据id查询套餐和套餐菜品关系
+     *
      * @param id
      * @return
      */
@@ -117,6 +122,7 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 修改套餐
+     *
      * @param setmealDTO
      */
     @Transactional
@@ -143,26 +149,38 @@ public class SetmealServiceImpl implements SetmealService {
 
     /**
      * 套餐起售、停售
+     *
      * @param status
      * @param id
      */
+    @Override
     public void startOrStop(Integer status, Long id) {
-        //起售套餐时，判断套餐内是否有停售菜品，有停售菜品提示"套餐内包含未启售菜品，无法启售"
-        if(status == StatusConstant.ENABLE){
-            List<Dish> dishList = dishMapper.getBySetmealId(id);
-            if(dishList != null && dishList.size() > 0){
-                dishList.forEach(dish -> {
-                    if(StatusConstant.DISABLE == dish.getStatus()){
-                        throw new SetmealEnableFailedException(MessageConstant.SETMEAL_ENABLE_FAILED);
-                    }
-                });
-            }
-        }
 
-        Setmeal setmeal = Setmeal.builder()
+        Setmeal updateSetmeal = Setmeal.builder()
                 .id(id)
                 .status(status)
                 .build();
-        setmealMapper.update(setmeal);
+        setmealMapper.update(updateSetmeal);
+    }
+
+    /**
+     * 条件查询
+     *
+     * @param setmeal
+     * @return
+     */
+    public List<Setmeal> list(Setmeal setmeal) {
+        List<Setmeal> list = setmealMapper.list(setmeal);
+        return list;
+    }
+
+    /**
+     * 根据id查询菜品选项
+     *
+     * @param id
+     * @return
+     */
+    public List<DishItemVO> getDishItemById(Long id) {
+        return setmealMapper.getDishItemBySetmealId(id);
     }
 }
