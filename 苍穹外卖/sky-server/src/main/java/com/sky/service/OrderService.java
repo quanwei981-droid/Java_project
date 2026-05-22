@@ -14,6 +14,11 @@ public interface OrderService {
     OrderSubmitVO submitOrder(OrdersSubmitDTO ordersSubmitDTO);
 
     /**
+     * 订单支付
+     */
+    void payment(OrdersPaymentDTO ordersPaymentDTO);
+
+    /**
      * 订单分页查询（用户端）
      */
     PageResult pageQuery4User(int page, int pageSize, Integer status);
@@ -77,4 +82,11 @@ public interface OrderService {
      * @param id
      */
     void complete(Long id);
+
+    /**
+     * 用户催单
+     *
+     * @param id
+     */
+    void reminder(Long id);
 }
